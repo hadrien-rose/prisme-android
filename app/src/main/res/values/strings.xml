@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Prisme</string>
+    <string name="pick_title">Joindre un fichier</string>
+    <string name="sc_update">Mise à jour</string>
+    <string name="check_updates">Vérifier les mises à jour</string>
+    <string name="close">Fermer</string>
+    <string name="later">Plus tard</string>
+    <string name="checking">Recherche d\'une mise à jour…</string>
+    <string name="check_failed">Impossible de vérifier : %1$s</string>
+    <string name="up_to_date">Prisme est à jour (%1$s).</string>
+    <string name="upd_title">Nouvelle version %1$s</string>
+    <string name="upd_installed">Installée : %1$s</string>
+    <string name="upd_go">Mettre à jour</string>
+    <string name="upd_running">Mise à jour</string>
+    <string name="upd_download">Téléchargement… %1$d %%</string>
+    <string name="upd_verified">Vérifiée (empreinte et signature). Confirme l\'installation sur l\'écran d\'Android.</string>
+    <string name="upd_confirm">Confirme l\'installation sur l\'écran d\'Android.</string>
+    <string name="upd_failed">La mise à jour n\'a pas abouti</string>
+    <string name="upd_refused">Mise à jour impossible : %1$s</string>
+    <string name="unknown_title">Une autorisation d\'abord</string>
+    <string name="unknown_body">Android demande d\'autoriser Prisme à installer ses mises à jour (« Sources inconnues »). Active-la, puis reviens : la mise à jour reprend seule.</string>
+    <string name="unknown_open">Ouvrir le réglage</string>
+    <string name="offline_title">Pas de réseau</string>
+    <string name="offline_body">Prisme a besoin du réseau.</string>
+    <string name="offline_retry">Réessayer</string>
+    <string name="saved">Enregistré dans Téléchargements : %1$s</string>
+    <string name="save_failed">Enregistrement impossible : %1$s</string>
+    <string name="downloading">Téléchargement de %1$s…</string>
+    <string name="share_failed">Le partage n\'a pas pu être lu : %1$s</string>
+    <string name="mic_denied">Le micro est refusé : autorise-le pour Prisme dans les réglages d\'Android.</string>
+    <string name="notif_channel">Prisme</string>
+    <string name="notif_channel_desc">Un tour Dev qui finit, une question, la fin d\'une Nuit</string>
+</resources>
