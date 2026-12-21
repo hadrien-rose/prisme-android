@@ -52,6 +52,10 @@ class LockedActivity : Activity() {
                 val u = request.url
                 return !Rules.lockedAllows(true, u.scheme, u.host, u.path, cid)
             }
+            override fun onPageFinished(view: WebView, url: String) {
+                // « Divers » seule : ni « Rattacher un dossier », ni les pastilles de dossier
+                view.evaluateJavascript("(function(){var s=document.createElement('style');s.textContent='#mailPill,#srvPill,#pcPill{display:none!important}';document.head.appendChild(s);})();", null)
+            }
             override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
                 val u = request.url
                 val sch = u.scheme?.lowercase()

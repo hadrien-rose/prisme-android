@@ -71,7 +71,8 @@ class MainActivity : Activity() {
     PrismeNative.diversFound(c.id);
   } catch (e) {}
 })();"""
-        /** Suit la pastille de vive voix (#viveBar) : visible = un appel en cours → PrismeNative.voixAppel. */
+        /** Suit la pastille de vive voix (#viveBar) : visible = un appel en cours → PrismeNative.voixAppel ; et ôte
+         *  « Rattacher un dossier » de « Divers ». */
         private const val CALL_JS = """(function(){
   if (window.__prismeAppel) return; window.__prismeAppel = 1;
   let avant = null;
@@ -79,6 +80,13 @@ class MainActivity : Activity() {
     const b = document.getElementById('viveBar');
     const on = !!(b && !b.hidden);
     if (on !== avant) { avant = on; try { PrismeNative.voixAppel(on); } catch (e) {} }
+    // « Divers » dans l'app : pas de « Rattacher un dossier » (la pastille vide seulement ; un dossier rattaché reste visible)
+    const t = document.getElementById('topTitle'), mp = document.getElementById('mailPill');
+    if (t && mp) {
+      const n = (t.textContent||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/gi,' ').trim().toLowerCase();
+      const cache = n === 'divers' && !!document.getElementById('mpBtn');
+      if (cache !== (mp.style.display === 'none')) mp.style.display = cache ? 'none' : '';
+    }
   }, 700);
 })();"""
         private const val HANG_UP_JS = "(function(){ const x = document.getElementById('viveX'); if (x) x.click(); })();"
