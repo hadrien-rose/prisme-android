@@ -59,6 +59,19 @@
             </intent-filter>
         </activity>
 
+        <!-- Téléphone verrouillé : « Divers » seule, par-dessus l'écran de verrouillage (lancée par AssistActivity). -->
+        <activity
+            android:name=".LockedActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity="fr.hadrienrose.prisme.verrouille"
+            android:launchMode="singleTask"
+            android:showWhenLocked="true"
+            android:configChanges="orientation|screenSize|screenLayout|keyboardHidden|uiMode|smallestScreenSize"
+            android:windowSoftInputMode="adjustResize"
+            android:theme="@style/Theme.Prisme" />
+
         <!-- Firebase : le message chiffré du serveur arrive ici (Push), déchiffré et montré sur le téléphone. -->
         <service
             android:name=".PrismeMessaging"

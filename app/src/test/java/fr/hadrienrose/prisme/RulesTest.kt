@@ -8,6 +8,24 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class RulesTest {
+    @Test fun verrouille() {
+        val cid = "2b32c65c-0000-4000-8000-000000000000"
+        val h = "chat.hadrien-rose.com"
+        assertTrue(Rules.lockedAllows(true, "https", h, "/", cid))
+        assertFalse(Rules.lockedAllows(true, "https", h, "/mails", cid))
+        assertTrue(Rules.lockedAllows(false, "https", h, "/static/app.js", cid))
+        assertTrue(Rules.lockedAllows(false, "https", h, "/api/conversations/$cid", cid))
+        assertTrue(Rules.lockedAllows(false, "https", h, "/api/conversations/$cid/send", cid))
+        assertFalse(Rules.lockedAllows(false, "https", h, "/api/conversations", cid))
+        assertFalse(Rules.lockedAllows(false, "https", h, "/api/conversations/${cid}x", cid))
+        assertFalse(Rules.lockedAllows(false, "https", h, "/api/conversations/11111111-0000-4000-8000-000000000000", cid))
+        assertFalse(Rules.lockedAllows(false, "https", h, "/api/mails/message", cid))
+        assertFalse(Rules.lockedAllows(false, "https", h, "/api/conversations/$cid/../x", cid))
+        assertFalse(Rules.lockedAllows(false, "https", "notes.hadrien-rose.com", "/", cid))
+        assertFalse(Rules.lockedAllows(true, "https", h, "/", null))
+        assertTrue(Rules.lockedAllows(true, "https", "hadrien-rose.cloudflareaccess.com", "/cdn-cgi/access/login", cid))
+    }
+
     @Test fun navigation() {
         assertTrue(Rules.canNavigate("https", "chat.hadrien-rose.com", "/"))
         assertTrue(Rules.canNavigate("https", "chat.hadrien-rose.com", "/pieces/d-exemple"))

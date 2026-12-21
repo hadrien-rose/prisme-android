@@ -58,7 +58,7 @@ class MainActivity : Activity() {
         const val ACTION_CHECK = "fr.hadrienrose.prisme.CHECK_UPDATE"
         /** L'assistant (AssistActivity) : ouvrir la conversation « Divers ». */
         const val ACTION_DIVERS = "fr.hadrienrose.prisme.DIVERS"
-        private const val PREF_DIVERS = "divers_cid"
+        const val PREF_DIVERS = "divers_cid"
         /** Retrouve « Divers » par son titre (une fois : l'id est ensuite gardé) et l'ouvre. */
         private const val DIVERS_JS = """(async function(){
   try {

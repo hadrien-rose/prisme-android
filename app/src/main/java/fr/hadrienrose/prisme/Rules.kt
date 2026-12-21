@@ -59,6 +59,24 @@ object Rules {
         return isLoginHost(pageHost)
     }
 
+    /**
+     * Téléphone verrouillé (LockedActivity) : seule la conversation « Divers » passe. La page de Prisme (`/`), ses
+     * fichiers statiques, l'API de cette conversation-là ; rien d'autre de Prisme (liste des conversations, mails,
+     * pièces…), aucun autre site d'Hadrien. Le login Access reste possible. C'est une barrière de l'app : le serveur
+     * devra faire la même chose pour de bon.
+     */
+    fun lockedAllows(mainFrame: Boolean, scheme: String?, host: String?, path: String?, cid: String?): Boolean {
+        if (!scheme.equals("https", ignoreCase = true)) return false
+        if (isLoginHost(host)) return true
+        if (!isSiteHost(host) || !cidOk(cid)) return false
+        val p = if (path.isNullOrEmpty()) "/" else path
+        if (!isCleanPath(p)) return false
+        if (mainFrame) return p == "/"
+        if (!p.startsWith("/api/")) return true
+        val base = "/api/conversations/$cid"
+        return p == base || p.startsWith("$base/")
+    }
+
     // ---------- les fichiers : <input type="file" accept=… capture=…> ----------
 
     fun acceptList(types: Array<String>?): List<String> =
