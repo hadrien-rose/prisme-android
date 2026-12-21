@@ -59,7 +59,7 @@ class MainActivity : Activity() {
         /** L'assistant (AssistActivity) : ouvrir la conversation « Divers ». */
         const val ACTION_DIVERS = "fr.hadrienrose.prisme.DIVERS"
         const val PREF_DIVERS = "divers_cid"
-        /** Retrouve « Divers » par son titre (une fois : l'id est ensuite gardé) et l'ouvre. */
+        /** Retrouve l'id de « Divers » par son titre (une fois : il est ensuite gardé, pour l'écran verrouillé). */
         private const val DIVERS_JS = """(async function(){
   try {
     const r = await fetch('/api/conversations', {credentials:'same-origin'});
@@ -69,7 +69,6 @@ class MainActivity : Activity() {
     const c = (d.conversations||[]).find(c => norm(c.title) === 'divers');
     if (!c || !/^[0-9a-fA-F-]{36}$/.test(c.id)) return;
     PrismeNative.diversFound(c.id);
-    if (typeof openConv === 'function') openConv(c.id); else location.replace('/?conv=' + c.id);
   } catch (e) {}
 })();"""
         const val REQ_FILES = 21
@@ -504,13 +503,20 @@ location.replace(go);
         return out.filter { it.scheme == "content" }.take(Rules.SHARE_FILES_MAX)
     }
 
+    override fun onStop() {
+        super.onStop()
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)   // l'écran gardé allumé ne vaut que pour la voix lancée
+    }
+
     private fun urlFor(i: Intent?): String? {
         if (i == null) return null
         i.getStringExtra(Push.EXTRA_CID)?.let { cid -> i.removeExtra(Push.EXTRA_CID); return Rules.convUrl(SITE, cid) }
         return when (i.action) {
             ACTION_DIVERS -> {
                 val cid = getSharedPreferences("prisme", MODE_PRIVATE).getString(PREF_DIVERS, null)
-                if (Rules.cidOk(cid)) Rules.convUrl(SITE, cid) else { findDivers = true; START_URL }
+                if (!Rules.cidOk(cid)) findDivers = true
+                window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)   // éteint, le micro de la page est coupé
+                Rules.voiceUrl(SITE)
             }
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> {
                 share = Shared((i.getStringExtra(Intent.EXTRA_SUBJECT) ?: "").take(500),

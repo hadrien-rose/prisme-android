@@ -73,6 +73,7 @@ object Rules {
         if (!isCleanPath(p)) return false
         if (mainFrame) return p == "/"
         if (!p.startsWith("/api/")) return true
+        if (p.startsWith("/api/vive-voix/")) return true   // la conversation de vive voix : le serveur l'écrit dans « Divers » seule
         val base = "/api/conversations/$cid"
         return p == base || p.startsWith("$base/")
     }
@@ -150,6 +151,9 @@ object Rules {
     /** Un identifiant de conversation (uuid) : seul ce motif ouvre `/?conv=<cid>`. */
     private val CID_RE = Regex("^[0-9a-fA-F-]{8,64}$")
     fun cidOk(cid: String?): Boolean = cid != null && CID_RE.matches(cid)
+    /** La conversation de vive voix dans « Divers », l'écoute lancée tout de suite (docs/VIVE-VOIX.md côté serveur). */
+    fun voiceUrl(site: String): String = "$site/?conv=divers&voix=1"
+
     fun convUrl(site: String, cid: String?): String = if (cidOk(cid)) "$site/?conv=$cid" else "$site/"
 
     /** L'endpoint que l'app donne à Prisme pour son jeton Firebase (le serveur le reconnaît à son préfixe). */

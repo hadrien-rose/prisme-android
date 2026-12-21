@@ -4,7 +4,12 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
+import android.Manifest
+import android.content.pm.PackageManager
+import android.view.WindowManager
 import android.webkit.CookieManager
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebSettings
@@ -28,6 +33,7 @@ class LockedActivity : Activity() {
         val cid = intent.getStringExtra(EXTRA_CID)
         if (!Rules.cidOk(cid)) { finish(); return }
         setShowWhenLocked(true)
+        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)   // éteint, le micro de la page est coupé
         val w = WebView(this)
         w.setBackgroundColor(Color.parseColor("#101010"))
         val s: WebSettings = w.settings
@@ -36,6 +42,7 @@ class LockedActivity : Activity() {
         s.allowFileAccess = false
         s.allowContentAccess = false
         s.mixedContentMode = WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        s.mediaPlaybackRequiresUserGesture = false   // la voix parle sans qu'on touche l'écran
         s.setSupportMultipleWindows(false)
         s.javaScriptCanOpenWindowsAutomatically = false
         s.userAgentString = s.userAgentString + " PrismeApp/" + BuildConfig.VERSION_NAME + " PrismeVerrouille"
@@ -54,6 +61,15 @@ class LockedActivity : Activity() {
                     ByteArrayInputStream("""{"error":"verrouillé"}""".toByteArray()))
             }
         }
+        w.webChromeClient = object : WebChromeClient() {
+            // le micro seul, et seulement si l'app l'a déjà (aucune demande d'autorisation par-dessus l'écran verrouillé)
+            override fun onPermissionRequest(request: PermissionRequest) {
+                val audio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                    Rules.isSiteHost(request.origin.host) &&
+                    checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+                if (audio) request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else request.deny()
+            }
+        }
         w.setDownloadListener { _, _, _, _, _ -> }
         val root = android.widget.FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#101010")); addView(w) }
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -64,7 +80,7 @@ class LockedActivity : Activity() {
         }
         setContentView(root)
         web = w
-        w.loadUrl(Rules.convUrl(MainActivity.SITE, cid))
+        w.loadUrl(Rules.voiceUrl(MainActivity.SITE))
     }
 
     override fun onStop() {
