@@ -56,6 +56,22 @@ class MainActivity : Activity() {
         const val SITE = BuildConfig.SITE
         const val START_URL = "$SITE/"
         const val ACTION_CHECK = "fr.hadrienrose.prisme.CHECK_UPDATE"
+        /** L'assistant (AssistActivity) : ouvrir la conversation « Divers ». */
+        const val ACTION_DIVERS = "fr.hadrienrose.prisme.DIVERS"
+        private const val PREF_DIVERS = "divers_cid"
+        /** Retrouve « Divers » par son titre (une fois : l'id est ensuite gardé) et l'ouvre. */
+        private const val DIVERS_JS = """(async function(){
+  try {
+    const r = await fetch('/api/conversations', {credentials:'same-origin'});
+    if (!r.ok) return;
+    const d = await r.json();
+    const norm = t => (t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9 ]/gi,' ').trim().toLowerCase();
+    const c = (d.conversations||[]).find(c => norm(c.title) === 'divers');
+    if (!c || !/^[0-9a-fA-F-]{36}$/.test(c.id)) return;
+    PrismeNative.diversFound(c.id);
+    if (typeof openConv === 'function') openConv(c.id); else location.replace('/?conv=' + c.id);
+  } catch (e) {}
+})();"""
         const val REQ_FILES = 21
         const val REQ_MIC = 22
         const val REQ_NOTIF = 23
@@ -126,6 +142,7 @@ location.replace(go);
     private class Shared(val title: String, val text: String, val uris: List<Uri>) { val cache = HashMap<Int, ByteArray>() }
     @Volatile private var share: Shared? = null
     @Volatile private var shareSent = false
+    @Volatile private var findDivers = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -207,6 +224,9 @@ location.replace(go);
                 view.evaluateJavascript(DOWNLOAD_HOOK_JS.replace("%CHUNK%", CHUNK.toString()), null)
                 if (view === windows.firstOrNull()) {
                     if (share != null && !shareSent) { shareSent = true; view.evaluateJavascript(SHARE_JS, null) }
+                    if (findDivers && Rules.isCleanPath(Uri.parse(url).path) && Uri.parse(url).path.let { it == null || it == "/" }) {
+                        findDivers = false; view.evaluateJavascript(DIVERS_JS, null)
+                    }
                     Push.register(this@MainActivity)   // après un login : la session Access existe enfin
                 }
             }
@@ -367,6 +387,11 @@ location.replace(go);
         }
 
         @JavascriptInterface
+        fun diversFound(cid: String?) {
+            if (ok() && Rules.cidOk(cid)) getSharedPreferences("prisme", MODE_PRIVATE).edit().putString(PREF_DIVERS, cid).apply()
+        }
+
+        @JavascriptInterface
         fun saveEnd(id: String?) { synchronized(savings) { savings.remove(id) }?.let { endSave(it) } }
 
         @JavascriptInterface
@@ -483,6 +508,10 @@ location.replace(go);
         if (i == null) return null
         i.getStringExtra(Push.EXTRA_CID)?.let { cid -> i.removeExtra(Push.EXTRA_CID); return Rules.convUrl(SITE, cid) }
         return when (i.action) {
+            ACTION_DIVERS -> {
+                val cid = getSharedPreferences("prisme", MODE_PRIVATE).getString(PREF_DIVERS, null)
+                if (Rules.cidOk(cid)) Rules.convUrl(SITE, cid) else { findDivers = true; START_URL }
+            }
             Intent.ACTION_SEND, Intent.ACTION_SEND_MULTIPLE -> {
                 share = Shared((i.getStringExtra(Intent.EXTRA_SUBJECT) ?: "").take(500),
                     (i.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString() ?: "").take(Rules.SHARE_TEXT_MAX), sharedUris(i))

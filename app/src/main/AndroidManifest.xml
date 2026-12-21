@@ -44,6 +44,21 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
 
+        <!-- L'assistant du téléphone : appui long sur le bouton d'alimentation → Prisme, conversation « Divers ».
+             À choisir dans Réglages → Applis → Applis par défaut → Assistant numérique. -->
+        <activity
+            android:name=".AssistActivity"
+            android:exported="true"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.Translucent.NoTitleBar">
+            <intent-filter>
+                <action android:name="android.intent.action.ASSIST" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity>
+
         <!-- Firebase : le message chiffré du serveur arrive ici (Push), déchiffré et montré sur le téléphone. -->
         <service
             android:name=".PrismeMessaging"
