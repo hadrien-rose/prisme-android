@@ -71,6 +71,17 @@ class MainActivity : Activity() {
     PrismeNative.diversFound(c.id);
   } catch (e) {}
 })();"""
+        /** Suit la pastille de vive voix (#viveBar) : visible = un appel en cours → PrismeNative.voixAppel. */
+        private const val CALL_JS = """(function(){
+  if (window.__prismeAppel) return; window.__prismeAppel = 1;
+  let avant = null;
+  setInterval(function(){
+    const b = document.getElementById('viveBar');
+    const on = !!(b && !b.hidden);
+    if (on !== avant) { avant = on; try { PrismeNative.voixAppel(on); } catch (e) {} }
+  }, 700);
+})();"""
+        private const val HANG_UP_JS = "(function(){ const x = document.getElementById('viveX'); if (x) x.click(); })();"
         const val REQ_FILES = 21
         const val REQ_MIC = 22
         const val REQ_NOTIF = 23
@@ -226,6 +237,7 @@ location.replace(go);
                     if (findDivers && Rules.isCleanPath(Uri.parse(url).path) && Uri.parse(url).path.let { it == null || it == "/" }) {
                         findDivers = false; view.evaluateJavascript(DIVERS_JS, null)
                     }
+                    view.evaluateJavascript(CALL_JS, null)
                     Push.register(this@MainActivity)   // après un login : la session Access existe enfin
                 }
             }
@@ -388,6 +400,20 @@ location.replace(go);
         @JavascriptInterface
         fun diversFound(cid: String?) {
             if (ok() && Rules.cidOk(cid)) getSharedPreferences("prisme", MODE_PRIVATE).edit().putString(PREF_DIVERS, cid).apply()
+        }
+
+        @JavascriptInterface
+        fun voixAppel(on: Boolean) {
+            if (!ok() || w !== windows.firstOrNull()) return
+            main.post {
+                if (on) {
+                    CallService.hangUp = { main.post { windows.firstOrNull()?.evaluateJavascript(HANG_UP_JS, null) } }
+                    CallService.start(this@MainActivity)
+                } else {
+                    CallService.hangUp = null
+                    CallService.stop(this@MainActivity)
+                }
+            }
         }
 
         @JavascriptInterface
@@ -644,6 +670,8 @@ location.replace(go);
         progress?.dismiss()
         pendingMic?.deny(); pendingMic = null
         synchronized(savings) { savings.values.forEach { dropSave(it) }; savings.clear() }
+        CallService.hangUp = null
+        CallService.stop(this)
         windows.forEach { it.destroy() }; windows.clear()
         super.onDestroy()
     }

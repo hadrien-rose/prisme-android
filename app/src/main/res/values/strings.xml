@@ -31,4 +31,8 @@
     <string name="mic_denied">Le micro est refusé : autorise-le pour Prisme dans les réglages d\'Android.</string>
     <string name="notif_channel">Prisme</string>
     <string name="notif_channel_desc">Un tour Dev qui finit, une question, la fin d\'une Nuit</string>
+    <string name="call_channel">Appel avec Prisme</string>
+    <string name="call_title">Prisme</string>
+    <string name="call_text">Conversation de vive voix · Divers</string>
+    <string name="call_end">Raccrocher</string>
 </resources>
