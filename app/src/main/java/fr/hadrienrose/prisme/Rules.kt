@@ -151,6 +151,25 @@ object Rules {
     /** Un identifiant de conversation (uuid) : seul ce motif ouvre `/?conv=<cid>`. */
     private val CID_RE = Regex("^[0-9a-fA-F-]{8,64}$")
     fun cidOk(cid: String?): Boolean = cid != null && CID_RE.matches(cid)
+    // ---------- les actions sur le téléphone que la page demande (PrismeNative.minuteur / ouvrir / itineraire) ----------
+
+    const val TIMER_MAX_S = 24 * 3600
+    fun timerOk(secondes: Int): Boolean = secondes in 1..TIMER_MAX_S
+    /** Le libellé d'un minuteur : une ligne, 60 caractères au plus. */
+    fun timerLabel(l: String?): String = (l ?: "").replace(Regex("[\\r\\n\\t]+"), " ").trim().take(60)
+    /** Un lien que la page fait ouvrir au téléphone : https seulement, sans identifiants, 2 000 caractères au plus. */
+    fun actionUrlOk(url: String?): Boolean {
+        if (url == null || url.length > 2000) return false
+        val m = Regex("^https://([^/?#@\\s]+)(/[^\\s]*)?$", RegexOption.IGNORE_CASE).find(url) ?: return false
+        return m.groupValues[1].isNotEmpty()
+    }
+    /** L'itinéraire Google Maps vers une adresse (l'app Maps ouvre ce lien). */
+    fun mapsDirUrl(destination: String?): String? {
+        val d = (destination ?: "").trim().take(300)
+        if (d.isEmpty()) return null
+        return "https://www.google.com/maps/dir/?api=1&destination=" + java.net.URLEncoder.encode(d, "UTF-8")
+    }
+
     /** La conversation de vive voix dans « Divers », l'écoute lancée tout de suite (docs/VIVE-VOIX.md côté serveur). */
     fun voiceUrl(site: String): String = "$site/?conv=divers&voix=1"
 

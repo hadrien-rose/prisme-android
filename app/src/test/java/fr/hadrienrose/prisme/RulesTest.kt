@@ -99,4 +99,17 @@ class RulesTest {
         assertTrue(Rules.isReleaseApk("https://github.com/hadrien-rose/prisme-android/releases/download/v1.0.3/prisme-1.0.3.apk"))
         assertFalse(Rules.isReleaseApk("https://github.com/hadrien-rose/notes-android/releases/download/v1/a.apk"))
     }
+
+    @org.junit.Test
+    fun actions() {
+        assertTrue(Rules.timerOk(600)); assertFalse(Rules.timerOk(0)); assertFalse(Rules.timerOk(Rules.TIMER_MAX_S + 1))
+        assertEquals("Pâtes al dente", Rules.timerLabel("  Pâtes\nal dente "))
+        assertTrue(Rules.actionUrlOk("https://www.google.com/maps/search/?api=1&query=Louvre"))
+        assertFalse(Rules.actionUrlOk("http://exemple.fr"))
+        assertFalse(Rules.actionUrlOk("intent://x#Intent;end"))
+        assertFalse(Rules.actionUrlOk("https://user@evil.com/"))
+        assertFalse(Rules.actionUrlOk("javascript:alert(1)"))
+        assertEquals("https://www.google.com/maps/dir/?api=1&destination=10+rue+de+Rivoli%2C+Paris", Rules.mapsDirUrl("10 rue de Rivoli, Paris"))
+        assertEquals(null, Rules.mapsDirUrl("  "))
+    }
 }

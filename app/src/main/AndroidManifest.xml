@@ -9,6 +9,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- La conversation de vive voix comme un appel : elle continue quand on part ailleurs (CallService) -->
+    <!-- Un minuteur dans l'Horloge quand Prisme le demande (PrismeNative.minuteur) -->
+    <uses-permission android:name="com.android.alarm.permission.SET_ALARM" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <!-- L'heure du dernier déverrouillage (AssistActivity : « Divers » sans empreinte dans les 15 minutes seulement) -->
     <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" tools:ignore="ProtectedPermissions" />

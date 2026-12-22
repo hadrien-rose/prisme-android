@@ -410,6 +410,29 @@ location.replace(go);
             if (ok() && Rules.cidOk(cid)) getSharedPreferences("prisme", MODE_PRIVATE).edit().putString(PREF_DIVERS, cid).apply()
         }
 
+        /** Un minuteur dans l'app Horloge, sans l'ouvrir (demandé par Prisme : « mets-moi un minuteur de dix minutes »). */
+        @JavascriptInterface
+        fun minuteur(secondes: Int, libelle: String?): Boolean {
+            if (!ok() || !Rules.timerOk(secondes)) return false
+            val i = Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
+                .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, secondes)
+                .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            Rules.timerLabel(libelle).takeIf { it.isNotEmpty() }?.let { i.putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, it) }
+            return try { startActivity(i); true } catch (_: Exception) { false }
+        }
+
+        /** Un lien https ouvert par le téléphone (Google Maps l'ouvre dans son app). */
+        @JavascriptInterface
+        fun ouvrir(url: String?): Boolean {
+            if (!ok() || !Rules.actionUrlOk(url)) return false
+            return try { startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); true } catch (_: Exception) { false }
+        }
+
+        /** L'itinéraire Google Maps vers une adresse. */
+        @JavascriptInterface
+        fun itineraire(destination: String?): Boolean = ouvrir(Rules.mapsDirUrl(destination))
+
         @JavascriptInterface
         fun voixAppel(on: Boolean) {
             if (!ok() || w !== windows.firstOrNull()) return
