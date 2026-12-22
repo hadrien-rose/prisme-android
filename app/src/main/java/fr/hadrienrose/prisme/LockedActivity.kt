@@ -2,6 +2,9 @@ package fr.hadrienrose.prisme
 
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.KeyguardManager
+import android.content.Intent
+import android.net.Uri
 import android.graphics.Color
 import android.os.Bundle
 import android.Manifest
@@ -26,6 +29,45 @@ class LockedActivity : Activity() {
     companion object { const val EXTRA_CID = "cid" }
 
     private var web: WebView? = null
+    @Volatile private var host: String? = null     // l'hôte de la page affichée (le pont ne répond qu'au site)
+    @Volatile private var graceUntil = 0L          // l'Horloge passe un instant devant pour lancer un minuteur : ne pas se fermer
+
+    /** Les actions sur le téléphone demandées par la page (les mêmes bornes que dans l'app déverrouillée). */
+    inner class Bridge {
+        private fun ok() = Rules.isSiteHost(host)
+
+        @android.webkit.JavascriptInterface
+        fun minuteur(secondes: Int, libelle: String?): Boolean {
+            if (!ok() || !Rules.timerOk(secondes)) return false
+            val i = Intent(android.provider.AlarmClock.ACTION_SET_TIMER)
+                .putExtra(android.provider.AlarmClock.EXTRA_LENGTH, secondes)
+                .putExtra(android.provider.AlarmClock.EXTRA_SKIP_UI, true)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            Rules.timerLabel(libelle).takeIf { it.isNotEmpty() }?.let { i.putExtra(android.provider.AlarmClock.EXTRA_MESSAGE, it) }
+            graceUntil = android.os.SystemClock.elapsedRealtime() + 4000
+            return try { startActivity(i); true } catch (_: Exception) { graceUntil = 0; false }
+        }
+
+        /** Un lien https : le téléphone demande l'empreinte s'il est verrouillé, puis l'ouvre (Google Maps dans son app). */
+        @android.webkit.JavascriptInterface
+        fun ouvrir(url: String?): Boolean {
+            if (!ok() || !Rules.actionUrlOk(url)) return false
+            val i = Intent(Intent.ACTION_VIEW, Uri.parse(url)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            runOnUiThread {
+                val km = getSystemService(KeyguardManager::class.java)
+                val go = { try { startActivity(i) } catch (_: Exception) {} }
+                if (km != null && km.isKeyguardLocked) {
+                    km.requestDismissKeyguard(this@LockedActivity, object : KeyguardManager.KeyguardDismissCallback() {
+                        override fun onDismissSucceeded() { go() }
+                    })
+                } else go()
+            }
+            return true
+        }
+
+        @android.webkit.JavascriptInterface
+        fun itineraire(destination: String?): Boolean = ouvrir(Rules.mapsDirUrl(destination))
+    }
 
     @SuppressLint("SetJavaScriptEnabled")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -52,6 +94,9 @@ class LockedActivity : Activity() {
                 val u = request.url
                 return !Rules.lockedAllows(true, u.scheme, u.host, u.path, cid)
             }
+            override fun onPageStarted(view: WebView, url: String, favicon: android.graphics.Bitmap?) {
+                host = Uri.parse(url).host
+            }
             override fun onPageFinished(view: WebView, url: String) {
                 // « Divers » seule : ni « Rattacher un dossier », ni les pastilles de dossier
                 view.evaluateJavascript("(function(){var s=document.createElement('style');s.textContent='#mailPill,#srvPill,#pcPill{display:none!important}';document.head.appendChild(s);})();", null)
@@ -74,6 +119,7 @@ class LockedActivity : Activity() {
                 if (audio) request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else request.deny()
             }
         }
+        w.addJavascriptInterface(Bridge(), "PrismeNative")
         w.setDownloadListener { _, _, _, _, _ -> }
         val root = android.widget.FrameLayout(this).apply { setBackgroundColor(Color.parseColor("#101010")); addView(w) }
         root.setOnApplyWindowInsetsListener { v, insets ->
@@ -89,6 +135,7 @@ class LockedActivity : Activity() {
 
     override fun onStop() {
         super.onStop()
+        if (android.os.SystemClock.elapsedRealtime() < graceUntil) { graceUntil = 0; return }
         finish()
     }
 
