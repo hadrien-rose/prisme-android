@@ -20,6 +20,8 @@ class RulesTest {
         assertFalse(Rules.lockedAllows(false, "https", h, "/api/conversations/${cid}x", cid))
         assertFalse(Rules.lockedAllows(false, "https", h, "/api/conversations/11111111-0000-4000-8000-000000000000", cid))
         assertFalse(Rules.lockedAllows(false, "https", h, "/api/mails/message", cid))
+        assertTrue(Rules.lockedAllows(false, "https", h, "/api/verrou/ouvrir", cid))
+        assertFalse(Rules.lockedAllows(false, "https", h, "/api/verrou/appareils", cid))
         assertTrue(Rules.lockedAllows(false, "https", h, "/api/vive-voix/ouvrir", cid))
         assertTrue(Rules.lockedAllows(false, "https", h, "/api/vive-voix/abc/son/3", cid))
         assertFalse(Rules.lockedAllows(false, "https", h, "/api/vive-voix/../mails", cid))

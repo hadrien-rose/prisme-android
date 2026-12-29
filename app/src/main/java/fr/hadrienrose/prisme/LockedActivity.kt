@@ -36,6 +36,13 @@ class LockedActivity : Activity() {
     inner class Bridge {
         private fun ok() = Rules.isSiteHost(host)
 
+        /** Le verrou de Prisme (Verrou) : la réponse revient à la page par `window.verrouSigne`, si elle est encore la nôtre. */
+        @android.webkit.JavascriptInterface
+        fun verrouSigner(defi: String?) {
+            if (!ok()) return
+            runOnUiThread { if (!isFinishing) Verrou.signer(this@LockedActivity, defi) { if (ok()) web?.evaluateJavascript(Verrou.js(it), null) } }
+        }
+
         @android.webkit.JavascriptInterface
         fun minuteur(secondes: Int, libelle: String?): Boolean {
             if (!ok() || !Rules.timerOk(secondes)) return false

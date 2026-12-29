@@ -405,6 +405,13 @@ location.replace(go);
             }
         }
 
+        /** Le verrou de Prisme (Verrou) : la réponse revient à la page par `window.verrouSigne`, si elle est encore la nôtre. */
+        @JavascriptInterface
+        fun verrouSigner(defi: String?) {
+            if (!ok()) return
+            main.post { if (!isFinishing) Verrou.signer(this@MainActivity, defi) { if (ok() && w in windows) w.evaluateJavascript(Verrou.js(it), null) } }
+        }
+
         @JavascriptInterface
         fun diversFound(cid: String?) {
             if (ok() && Rules.cidOk(cid)) getSharedPreferences("prisme", MODE_PRIVATE).edit().putString(PREF_DIVERS, cid).apply()

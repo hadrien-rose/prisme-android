@@ -14,6 +14,7 @@ object Rules {
     const val HOST = "chat.hadrien-rose.com"
     /** Les autres sites d'Hadrien que la page peut charger (jamais une navigation : un lien vers eux s'ouvre dehors). */
     private const val FAMILY = "hadrien-rose.com"
+    private val LOCKED_VERROU = listOf("etat", "defi", "ouvrir", "usage").map { "/api/verrou/$it" }
     private val LOGIN_HOSTS = listOf("cloudflareaccess.com")
     const val RELEASES = "https://github.com/hadrien-rose/prisme-android/releases/download/"
 
@@ -74,6 +75,7 @@ object Rules {
         if (mainFrame) return p == "/"
         if (!p.startsWith("/api/")) return true
         if (p.startsWith("/api/vive-voix/")) return true   // la conversation de vive voix : le serveur l'écrit dans « Divers » seule
+        if (p in LOCKED_VERROU) return true                // la session de Prisme finie : la rouvrir d'une empreinte, sans plus
         val base = "/api/conversations/$cid"
         return p == base || p.startsWith("$base/")
     }
